@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Train Your Mini AI — Next Word Challenge</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#f4f6fb;background:#080b12}
+*{box-sizing:border-box}body{margin:0;padding:24px;display:grid;place-items:center;min-height:100vh}
+main{width:min(960px,100%);background:#0c1019;border:1px solid #293246;border-radius:22px;padding:26px;box-shadow:0 18px 60px #0008}
+.eyebrow{color:#64d8ff;font-size:13px;font-weight:700;letter-spacing:1.4px}
+h1{margin:8px 0;font-size:clamp(26px,4vw,40px)}p{color:#c4ccda;line-height:1.5}
+.cards,.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.card{border-radius:15px;padding:16px;text-align:center;color:#122033;font-weight:700}
+.card strong{display:block;font-size:32px;margin-bottom:7px}
+.water{background:#e4f1ff;color:#176bc0}.milk{background:#e6f5eb;color:#187747}.juice{background:#fff0e3;color:#b65b18}
+button{border:0;border-radius:999px;padding:13px 10px;font-weight:700;font-size:15px;color:white;cursor:pointer}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.add-water{background:#147fe5}.add-milk{background:#168a4b}.add-juice{background:#e65a0a}
+h2{font-size:19px;margin:28px 0 16px}.barrow{margin:17px 0}.barlabel{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.track{height:15px;border-radius:20px;background:#30343d;overflow:hidden}.fill{height:100%;border-radius:20px;transition:width .25s ease}
+.fill.water{background:#328ce0}.fill.milk{background:#299b66}.fill.juice{background:#e98b42}
+.result{margin-top:24px;padding:20px;border-radius:15px;background:#151d2b}
+.small{font-size:12px;color:#aeb9ca;letter-spacing:.5px}.winner{font-size:30px;color:#25c779;font-weight:800;margin:8px 0}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;color:#aeb9ca;font-size:13px}
+.reset{background:transparent;border:1px solid #687386;padding:9px 17px}
+.note{font-size:13px;color:#aeb9ca;margin-top:16px}
+@media(max-width:560px){body{padding:10px}.cards,.buttons{gap:7px}.card{padding:12px 5px}.card strong{font-size:25px}button{font-size:12px;padding:12px 5px}main{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="eyebrow">HOUR OF AI · THE NEXT WORD CHALLENGE</div>
+ <h1>Train Your Mini AI</h1>
+ <p>Complete the sentence: <b>“I drink a glass of ___”</b><br>Each click adds one example to the tiny training dataset. Watch how the probabilities change!</p>
+ <section class="cards" aria-label="Training examples">
+  <div class="card water"><strong id="waterCount">6</strong>Water</div>
+  <div class="card milk"><strong id="milkCount">3</strong>Milk</div>
+  <div class="card juice"><strong id="juiceCount">1</strong>Juice</div>
+ </section>
+ <b>Add a new training example:</b>
+ <section class="buttons">
+  <button class="add-water" onclick="add('water')">+ Water</button>
+  <button class="add-milk" onclick="add('milk')">+ Milk</button>
+  <button class="add-juice" onclick="add('juice')">+ Juice</button>
+ </section>
+ <h2>AI’s calculated probabilities</h2>
+ <div id="bars"></div>
+ <section class="result">
+  <div class="small">MOST LIKELY NEXT WORD</div>
+  <div class="winner" id="winner">WATER!</div>
+  <div class="note">This toy simulation always picks the option with the highest probability. Real LLMs use neural networks and context, not just simple counting.</div>
+ </section>
+ <div class="footer"><span>Total training examples: <b id="total">10</b></span><button class="reset" onclick="reset()">↻ Reset</button></div>
+ <p class="note">Teaching idea: ask students to predict what will happen before clicking each button. Then connect frequency ÷ total to probability.</p>
+</main>
+<script>
+let counts={water:6,milk:3,juice:1};
+const labels={water:"Water",milk:"Milk",juice:"Juice"};
+function render(){
+ const total=Object.values(counts).reduce((a,b)=>a+b,0);
+ for(const k of Object.keys(counts)) document.getElementById(k+"Count").textContent=counts[k];
+ document.getElementById("total").textContent=total;
+ const bars=document.getElementById("bars");
+ bars.innerHTML="";
+ for(const k of Object.keys(counts)){
+  const pct=counts[k]/total*100;
+  const row=document.createElement("div");row.className="barrow";
+  const label=document.createElement("div");label.className="barlabel";
+  const name=document.createElement("span");name.textContent=labels[k];
+  const value=document.createElement("span");value.textContent=Math.round(pct)+"%";
+  label.append(name,value);
+  const track=document.createElement("div");track.className="track";
+  const fill=document.createElement("div");fill.className="fill "+k;fill.style.width=pct+"%";
+  track.append(fill);row.append(label,track);bars.append(row);
+ }
+ const max=Math.max(...Object.values(counts));
+ const winner=Object.keys(counts).find(k=>counts[k]===max);
+ document.getElementById("winner").textContent=labels[winner].toUpperCase()+"!";
+}
+function add(k){counts[k]++;render()}
+function reset(){counts={water:6,milk:3,juice:1};render()}
+render();
+</script>
+</body></html>
